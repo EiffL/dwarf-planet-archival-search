@@ -10,3 +10,6 @@ results/tess_s19.fits
 results/tess_s59.fits
 results/tess_s73.fits
 *.bins.npy
+
+# Local MyST site, downloaded templates and build cache
+/_build/
