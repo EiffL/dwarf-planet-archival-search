@@ -1,0 +1,876 @@
+spec_version: "0.1.0"
+label: Reconstruction of the archival discovery of the dwarf-planet candidate 2010 WD81
+description: |
+  A reconstruction of how the trans-Neptunian object 2010 WD81 was found in public
+  archives: from one detector of the TESS space telescope to an orbit over fourteen
+  years.
+
+  A blind shift-and-stack search of TESS Sector 19 (camera 1, CCD 4; December 2019)
+  finds a moving point source that matches no catalogued object. Its motion within
+  the sector bounds its distance, which says where it must be in later sectors. It is
+  found again in Sectors 59 and 73, and the three detections give a first orbit. That
+  orbit finds the object in stacks of ZTF difference images, and the orbit refined
+  with those finds it in single Pan-STARRS1 exposures from 2010 to 2014. An n-body fit
+  to all of these positions gives the orbit and, with the Pan-STARRS1 photometry, the
+  absolute magnitude.
+
+  The search was run by Claude for Nolan Koblischke on 2026 November 9-10 (UTC)
+  (https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data). The
+  object first appeared in its output 4 hours 47 minutes after the request, and had
+  its orbit over fourteen years under three hours after that. This analysis was
+  written on December 15, from the code and the log of that session. It follows the
+  session's steps in the order they were taken, and its search of the TESS images is
+  the same code with the same settings: its peaks in Sector 19 are the same ones, in
+  the same order, and it ends with the same 25 Pan-STARRS1 detections. It is not a
+  record of the session. Where the session read a table, looked at an image, set a
+  value by hand or used code that is not included, a script stands here, and the
+  numbers differ in places:
+
+  - The session had queued 18 detector-sectors along the northern Milky Way and found
+    the object on the fourth. Only that detector is searched here.
+  - The session picked the candidate from a ranked table, an image and a query to
+    JPL. Here a rule picks it.
+  - The session's TESS magnitudes were tied to (470443) 2007 XV50, found on the
+    neighbouring detector; here they are tied to the two catalogued objects on this
+    one, and are 0.3 mag brighter.
+  - In Sector 59 the session searched six tiles set by hand and had six detections;
+    here the four tiles the predicted positions fall on have five of them.
+  - The session linked the sectors by fitting the strongest detection, after two
+    methods that failed. Here every detection is fitted, and all others fail.
+  - The ZTF stacks showed the object in 9 and then 17 windows; here in 7 and then 15.
+  - The session took the Pan-STARRS1 detections within 1.3 arcsec of its prediction;
+    here they are matched through a joint refit of the orbit.
+  - The session's final orbit was from its own integrator, on 45 positions; here it
+    is from layup, on 43.
+  - The session's checks against JPL's catalogue and the Minor Planet Center's
+    isolated tracklets, its tests on injected sources and its looks at images are
+    not repeated. What they found is quoted from its log where a decision rests on it.
+
+  Each decision is tagged with when it was made: `before-discovery`, settled by tests
+  on injected sources before the search of the sky began; `during-search`, changed by
+  what the search ran into; `reconstruction`, made on December 15.
+
+  Te Han and collaborators found the same object independently in their TESS survey,
+  as TESS TNO-2. The Minor Planet Center designated it 2010 WD81 in MPEC 2026-X162,
+  and the last step compares the orbit fitted here with the positions published there.
+tags:
+  - solar-system
+  - trans-neptunian-objects
+  - dwarf-planets
+  - shift-and-stack
+  - archival-data
+  - TESS
+  - ZTF
+  - Pan-STARRS1
+
+inputs:
+  mpc_distant:
+    path: data/mpc/Distant_2026-11-09.txt
+    label: Catalogued distant objects, 2026 November 9
+    description: >-
+      The Minor Planet Center's orbits of distant minor planets (Distant.txt,
+      https://www.minorplanetcenter.net/iau/MPCORB/Distant.txt) as it was on the day
+      of the search: 9,370 objects, 2010 WD81 not among them. A detection that
+      matches none of them is unidentified.
+  mpc_observations:
+    path: data/mpc/2010_WD81_EX162.obs80
+    label: MPC observations of 2010 WD81
+    description: >-
+      The Minor Planet Center observations API (https://data.minorplanetcenter.net/api/get-obs)
+      returned these OBS80 records for 2010 WD81 on 2026 December 16 UTC. The EX162
+      reference selects 19 Pan-STARRS1 positions, 4 Isaac Newton Telescope positions
+      and 6 TESS positions with their 6 spacecraft location lines. Only the final
+      comparison uses these data. ACKNOWLEDGMENTS.md gives the query.
+
+decisions:
+  template_lag:
+    label: Template lag
+    tags: [before-discovery]
+    rationale: >-
+      Starlight is removed from each frame by subtracting a template made from frames
+      taken earlier and later. What is left of the stars drifts with the pointing, so
+      a template from closer in time leaves less of it; one from too close removes
+      the moving object as well.
+    options:
+      speed_scaled:
+        label: Scaled to the object's speed
+        description: >-
+          For each range of distance searched, the template is made from the frames
+          taken when an object at that distance was 1.0 to 2.4 pixels away: 0.2 to
+          0.5 days before and after for the nearest objects searched, 0.9 to 2 days
+          for the farthest. In the session's first injection test a lag of 0.35 to
+          1.0 days recovered the injected sources at a mean significance of 4.6, and
+          one of 0.5 to 1.75 days at 3.2; a second test over five lags settled on
+          this scaling.
+      fixed:
+        label: Fixed, 0.5 to 1.25 days
+        description: >-
+          The same lag at every distance. It is what the scaled lag gives at about 75
+          au, and longer than a nearer, faster object needs. The first version of the
+          search, before the injection tests, had lags of this length: 0.35 to 1.0,
+          0.5 to 1.25 and 1.0 to 2.2 days in three ranges of distance. An alternative
+          this code implements; not run here.
+        insights: [running_template]
+
+  cotrending:
+    label: Cotrending
+    tags: [before-discovery]
+    rationale: >-
+      Scattered light and pointing jitter are common to many pixels, and can be
+      fitted and removed as a few shared trends before the frames are differenced.
+    options:
+      none:
+        label: None
+        description: The difference against the lagged template is the only detrending.
+      pca:
+        label: Principal components
+        description: >-
+          Remove the leading principal components of the pixels' light curves in each
+          tile. The first version of the search removed three.
+        excluded: >-
+          In the session's first injection test, removing one, two, three or five
+          components lowered the mean significance of 32 injected sources from 5.6 to
+          between 3.4 and 3.9: the components take up the sources' flux along with
+          the trends. Not implemented here.
+
+  stack_kernel:
+    label: Matched-filter width
+    tags: [before-discovery]
+    rationale: >-
+      Each difference frame is filtered with a kernel that stands for the point-spread
+      function before the frames are added along a path. TESS pixels are 21 arcsec, as
+      wide as the point-spread function, and what is left of neighbouring stars is
+      correlated between pixels.
+    options:
+      narrow:
+        label: Gaussian of sigma 0.55 pixel
+        description: >-
+          Keeps the weight on the central pixel. In the session's first injection test
+          the mean significance of the injected sources fell from 4.8 to 3.7 to 3.0 as
+          the kernel widened from 0.7 to 0.9 to 1.1 pixel; a second test, of 0.5 to
+          0.7 pixel, settled on this width.
+      wide:
+        label: Gaussian of sigma 0.9 pixel
+        description: >-
+          Closer to the full point-spread function; the first version of the search
+          used it. An alternative this code implements; not run here.
+
+  significance:
+    label: Significance of a stack
+    tags: [before-discovery]
+    rationale: >-
+      A threshold needs a noise level for every path tried. The noise left by stars is
+      correlated in time, so paths that cross the same pixels for longer are noisier
+      than the pixel variances say. In the session's first test, a stack on the known
+      object 2026 ED138, the formal signal-to-noise ratio was about seven times the
+      measured one.
+    options:
+      empirical:
+        label: Scatter among positions
+        description: >-
+          The formal signal-to-noise ratio of each path is divided by its scatter over
+          the positions of the tile, and a refined detection is compared with the same
+          path at control positions around it.
+        insights: [control_tracks]
+      formal:
+        label: Formal signal-to-noise ratio
+        description: The signal-to-noise ratio from the pixel variances alone.
+        excluded: >-
+          For the detections of Sector 19 the scatter of the formal ratio over
+          positions is 0.8 to 2.0 times what the pixel variances give (column `scale`
+          of the table): about 1 for the nearest, fastest paths and 1.5 to 2 for the
+          farthest and slowest. One threshold on the formal ratio would be too strict
+          for some paths and far too loose for others. Not implemented as a threshold
+          here; the formal ratio is kept in the tables.
+
+  motion_grid:
+    label: Paths searched
+    tags: [before-discovery]
+    rationale: >-
+      The path of an object across a TESS sector is the sum of its own orbital motion
+      and the reflex of the spacecraft's motion around the Sun. The paths tried set
+      which objects the search can find.
+    options:
+      bound_orbits:
+        label: Bound prograde orbits, 28 to 160 au
+        description: >-
+          Every distinguishable path of an object on a bound, prograde orbit inclined
+          by up to 60 degrees, in seven ranges of distance from 28 to 160 au: between
+          18,000 and 24,000 paths for each 256-pixel tile of Sector 19.
+        insights: [orbital_motion_matters]
+      parallax_only:
+        label: Parallax of circular orbits
+        description: >-
+          Straight paths with the length the spacecraft's motion gives an object on a
+          circular orbit.
+        excluded: >-
+          A good approximation at 70 au and beyond, for which it was made. This search
+          is for brighter objects nearer than that, where the object's own motion and
+          the eccentricity of its orbit change the path by several pixels over a
+          sector. Not implemented here.
+        insights: [parallax_search]
+
+  point_likeness:
+    label: Shape of a detection
+    tags: [during-search]
+    rationale: >-
+      A stack along a path adds up whatever lies along it. Beside a saturated star,
+      what is left of the star along a detector row can add up to a significant peak
+      that is a streak and not a point.
+    options:
+      compact:
+        label: Little signal 4 to 6 pixels from the peak
+        description: >-
+          The stack is evaluated again at 16 positions 4 and 6 pixels from the peak,
+          and the largest of them may be at most half the peak (column `compact` of
+          the table). The object has 0.11, and the two catalogued objects on the
+          detector 0.04 and 0.07.
+      none:
+        label: No cut on shape
+        description: >-
+          The cuts as the search began: significance, persistence through the sector
+          and distance from the detector's edges.
+        excluded: >-
+          On the detector searched just before this one (Sector 19, camera 1, CCD 3)
+          these passed a detection at a significance of 11 that would have been a body
+          between Pluto and Eris in size. The session looked at its image: a streak
+          along a detector row beside a saturated star. It added the cut then, minutes
+          before the detections of this detector were ranked. Not implemented here:
+          the cut is always applied.
+
+  candidate_selection:
+    label: Choosing the candidate to follow up
+    tags: [reconstruction]
+    rationale: >-
+      The search was asked for a candidate dwarf planet brighter than H_V = 4.5. One
+      sector gives a detection's motion and, from it, a range of distances, so its
+      absolute magnitude is known only within a range.
+    options:
+      rule:
+        label: Brighter than H = 4.5 at every allowed distance
+        description: >-
+          The search keeps a detection that matches no catalogued object only if it
+          passes the cuts and would be brighter than H = 4.5 even at the nearest
+          distance at which its motion is a bound prograde orbit. The candidate's
+          recipe fails unless exactly one is kept.
+      ranked_and_inspected:
+        label: Ranked table, image and catalogue query
+        description: >-
+          The session ranked what had passed its cuts by H at the distance of a
+          circular orbit and read the table. This detection stood at 3.7 on that
+          night's magnitude scale, against the 4.5 it had been asked for. Before
+          following it up the session looked at an image of the stack and
+          asked JPL's small-body identification service for known objects around the
+          position: nothing slow-moving lay within half a degree.
+        excluded: >-
+          A reading of a table and an image, which a recipe cannot repeat. It chose
+          the same detection, before the images of Sector 59 had been downloaded.
+
+  follow_up_region:
+    label: Where to search in the later sectors
+    tags: [reconstruction]
+    rationale: >-
+      The candidate's motion in one sector leaves its distance and its radial velocity
+      open, and with them where it is three years later.
+    options:
+      from_orbits:
+        label: The tiles the orbits fall on
+        description: >-
+          For Sector 59, the orbits with the candidate's motion at each allowed
+          distance (52 to 65 au) and five radial velocities up to 0.9 of the largest
+          bound one, and the 256-pixel tiles their positions fall on with a margin of
+          32 pixels: four tiles. For Sector 73, 301 samples of the two-epoch orbit's
+          covariance: two tiles.
+      by_hand:
+        label: Tiles set by hand
+        description: >-
+          The session propagated orbits at 54 to 74 au and three radial velocities,
+          read off the strip they covered and searched the six tiles across it. For
+          Sector 73 it took the one position of the best two-epoch orbit and the two
+          tiles around it.
+        excluded: >-
+          Values set by hand. The six tiles held six detections; the four here hold
+          five of them, with the same significances. The sixth, at a significance of
+          6.6, is in a tile this analysis does not search, and the session did not
+          test it. Sector 73 is the same two tiles and the same four detections.
+
+  linking:
+    label: Linking detections between sectors
+    tags: [reconstruction]
+    rationale: >-
+      Two detections years apart are one object if one orbit gives both positions and
+      both motions. In the session this took three attempts. Solving for the distance
+      and radial velocity that carry the first position onto the second gave a
+      hyperbola: positions alone do not fix both. A grid over bound orbits left 95
+      arcsec in declination. What worked was a fit to the positions and the motions
+      together, with the motion in the first sector free within its uncertainty.
+    options:
+      every_detection:
+        label: A fit for every unidentified detection
+        description: >-
+          A fit of that kind, with all six elements free, for the track with each
+          unidentified detection of the later sector in turn. A detection is linked if
+          the fit is acceptable (probability above 0.001) and the orbit bound, and the
+          recipe fails unless exactly one is.
+      strongest_only:
+        label: A fit for the strongest detection
+        description: >-
+          The session fitted the strongest detection on the strip of Sector 59, and
+          then of Sector 73, and tested no other.
+        excluded: >-
+          It says nothing about the other detections. The fits agree: chi-squared of
+          0.05 and 2.23 in the session, 0.04 and 2.20 here. That every other detection
+          fails is a result of this analysis, not of the session.
+
+  ztf_stack:
+    label: Stacking the ZTF images
+    tags: [during-search]
+    rationale: >-
+      The object is below the limit of a single ZTF exposure, and the orbit from three
+      TESS detections predicts its position only to several arcseconds, with an error
+      that changes over the months.
+    options:
+      short_windows:
+        label: Windows of 40 and then 30 days
+        description: >-
+          Within a month the prediction is off by a nearly constant amount, so a stack
+          on the predicted positions still adds the object up, a few arcseconds from
+          the centre. The peaks of 40-day windows refine the orbit, and 30-day windows
+          along the refined orbit give the positions.
+      seasons:
+        label: Whole observing seasons
+        description: >-
+          The session's first stacks added all the exposures of a season on the
+          predicted positions.
+        excluded: >-
+          They showed no detection: over a season the error of the prediction smears
+          the object out. A search over 3,000 orbits drawn from the covariance of the
+          TESS fit, which the session tried next, was not conclusive. Not implemented
+          here.
+
+  ps1_match:
+    label: Matching the Pan-STARRS1 detections
+    tags: [reconstruction]
+    rationale: >-
+      A catalogue detection of the object lies near the orbit's prediction for its
+      exposure, and so do detections of other things by chance. How near the object's
+      own detections lie depends on how good the predicting orbit is.
+    options:
+      joint_refit:
+        label: Joint refit of the orbit
+        description: >-
+          Candidates are the detections within 5 arcsec of the prediction whose
+          catalogue object has at most two detections. The orbit is refitted to the
+          TESS, ZTF and candidate positions together, and the candidates within 1
+          arcsec of the refitted orbit are kept.
+      fixed_radius:
+        label: Within 1.3 arcsec of the prediction
+        description: >-
+          The session kept the detections within 1.3 arcsec of its prediction whose
+          catalogue object had at most two detections: 25 of them.
+        excluded: >-
+          The radius suited that night's prediction, which lay within 1.03 arcsec of
+          all 25. The prediction here comes from an intermediate orbit that differs
+          in its last digits and lies 0.7 to 1.5 arcsec from the same detections, so
+          the radius would keep 21 of them. The refit keeps the same 25, by their
+          catalogue identifiers. Not implemented here.
+
+  orbit_fit:
+    label: Fitting the final orbit
+    tags: [reconstruction]
+    rationale: >-
+      A two-body orbit is not accurate enough over fourteen years, so the fit
+      integrates the object's motion with the planets.
+    options:
+      layup:
+        label: layup
+        description: The public orbit fitter layup (https://github.com/Smithsonian/layup).
+      session_integrator:
+        label: The session's own integrator
+        description: >-
+          The session wrote its own: the Sun and eight planets as point masses, with
+          positions from the DE440s ephemeris, and a robust least-squares fit. On 45
+          positions it gave a = 63.029 ± 0.007 au, e = 0.45293 and i = 16.3873 degrees
+          (heliocentric, at JD 2457000.5).
+        excluded: >-
+          Not included here. The session later found that this fit had not fully
+          converged, checked the converged one against layup, which agreed to 0.0004
+          au, and used layup from then on.
+
+  phase_coefficient:
+    label: Phase correction of the absolute magnitude
+    tags: [reconstruction]
+    rationale: >-
+      The absolute magnitude is defined at zero phase angle. The Pan-STARRS1
+      observations were made at phase angles of 0.3 to 1.0 degrees, and the object's
+      phase curve is not known. The session computed the magnitude both ways, 3.73 and
+      3.66, and reported 3.70 ± 0.10.
+    options:
+      none:
+        label: No correction
+        description: The magnitude reduced to 1 au from the Sun and the Earth, at the mean observed phase angle.
+      linear_0p14:
+        label: Linear, 0.14 mag per degree
+        description: >-
+          A linear phase coefficient in the range measured for other trans-Neptunian
+          objects, which brightens H by about 0.07 mag here.
+
+universes:
+  baseline:
+    label: Reconstruction of the discovery search
+    description: >-
+      The search of 2026 November 9-10 as this analysis reconstructs it. The five
+      choices tagged before-discovery are the ones the session settled with tests on
+      injected sources before it searched the sky, and the two tagged during-search
+      are changes the search itself forced. The six tagged reconstruction were made
+      on December 15: each has the session's own way as the option set aside, with
+      what it gave.
+    decisions:
+      template_lag: speed_scaled
+      cotrending: none
+      stack_kernel: narrow
+      significance: empirical
+      motion_grid: bound_orbits
+      point_likeness: compact
+      candidate_selection: rule
+      follow_up_region: from_orbits
+      linking: every_detection
+      ztf_stack: short_windows
+      ps1_match: joint_refit
+      orbit_fit: layup
+      phase_coefficient: none
+
+outputs:
+  tess_s19:
+    type: data
+    format: fits
+    label: TESS Sector 19, camera 1, CCD 4
+    description: >-
+      The detector's 1,155 calibrated full-frame images of 2019 November 28 to
+      December 23, from the public archive at MAST, averaged in one-hour bins with a
+      smooth background removed: a cube of 579 frames of 2048 x 2048 pixels (10 GB,
+      from 21 GB of download), with the spacecraft's position from JPL Horizons for
+      each frame. The field is 12 degrees across in Auriga, and the plane of the
+      Milky Way runs through it.
+    tags: [tess, large]
+    recipe:
+      command: python src/fetch_tess.py 19 1 4 {output}
+      resources: {cpus: 12, memory: 16GB, disk: 20GB, time_limit: 1h}
+
+  s19_detections:
+    type: table
+    format: csv
+    label: Blind search of Sector 19
+    description: >-
+      What the search of the detector keeps. Every cluster of search peaks with
+      significance of at least 6.8 is refined and matched against the catalogued
+      objects. The table has the ones that are a catalogued object, and the ones that
+      match none, pass the cuts (significance of at least 8.5, present in each third
+      of the sector and on both sides of its gap, point-like, away from the edges)
+      and would be brighter than H = 4.5 at any distance their motion allows. A row
+      gives position, motion, significance in the whole sector and in parts of it,
+      and the range of distances at which that motion is a bound prograde orbit. The
+      magnitudes are tied to the two catalogued objects found on this detector and
+      are rough. The cuts are the session's; the limit on H stands for its reading
+      of a ranked table.
+    inputs: [tess_s19, mpc_distant]
+    decisions: [template_lag, cotrending, stack_kernel, significance, motion_grid, point_likeness, candidate_selection]
+    recipe:
+      command: >-
+        python src/search_tess.py --cube {inputs.tess_s19} --known {inputs.mpc_distant} --max-h 4.5
+        --template-lag {decisions.template_lag} --cotrending {decisions.cotrending}
+        --stack-kernel {decisions.stack_kernel} --significance {decisions.significance}
+        --motion-grid {decisions.motion_grid} --out {output}
+      resources: {cpus: 12, memory: 64GB, time_limit: 1h}
+
+  candidate:
+    type: data
+    format: json
+    label: The candidate
+    description: >-
+      The detection to follow up: the one in the table of the blind search that
+      matches no catalogued object, written as the first epoch of a track.
+    inputs: [s19_detections]
+    decisions: [candidate_selection]
+    recipe:
+      command: python src/select_candidate.py --detections {inputs.s19_detections} --out {output}
+
+  s59_prediction:
+    type: data
+    format: json
+    label: Where to look in Sector 59
+    description: >-
+      Positions in Sector 59, three years later, of the family of orbits that have
+      the candidate's motion in Sector 19, over the allowed distances and over the
+      unmeasured radial velocity up to the escape speed; and the detector tiles they
+      fall on. The escape speed is taken at the distance from the spacecraft, so the
+      five orbits at the nearest distance come out just unbound (eccentricities of
+      1.02 to 1.03).
+    inputs: [candidate]
+    decisions: [follow_up_region]
+    recipe:
+      command: python src/predict.py --track {inputs.candidate} --sector 59 --out {output}
+
+  tess_s59:
+    type: data
+    format: fits
+    label: TESS Sector 59, camera 1, CCD 4
+    description: >-
+      As tess_s19, for 2022 November 26 to December 23: 11,142 full-frame images at
+      200-second cadence, 623 one-hour frames (10 GB, from 200 GB of download).
+    tags: [tess, large]
+    recipe:
+      command: python src/fetch_tess.py 59 1 4 {output}
+      resources: {cpus: 12, memory: 16GB, disk: 22GB, time_limit: 3h}
+
+  s59_detections:
+    type: table
+    format: csv
+    label: Search of the predicted strip of Sector 59
+    description: >-
+      The same blind search, on the predicted tiles only, listing clusters down to a
+      significance of 6.3.
+    inputs: [tess_s59, s59_prediction, mpc_distant]
+    decisions: [template_lag, cotrending, stack_kernel, significance, motion_grid]
+    recipe:
+      command: >-
+        python src/search_tess.py --cube {inputs.tess_s59} --region {inputs.s59_prediction}
+        --known {inputs.mpc_distant} --min-z 6.3
+        --template-lag {decisions.template_lag} --cotrending {decisions.cotrending}
+        --stack-kernel {decisions.stack_kernel} --significance {decisions.significance}
+        --motion-grid {decisions.motion_grid} --out {output}
+      resources: {cpus: 12, memory: 64GB, time_limit: 30m}
+
+  s59_link:
+    type: data
+    format: json
+    label: Link to Sector 59
+    description: >-
+      One orbit is fitted to the candidate and each unidentified detection of Sector
+      59 in turn, to their positions and their motions within each sector. One
+      detection gives an acceptable, bound orbit; the output is the two-epoch track
+      and that orbit.
+    inputs: [candidate, s59_detections]
+    decisions: [linking]
+    recipe:
+      command: python src/link.py --track {inputs.candidate} --detections {inputs.s59_detections} --out {output}
+
+  s73_prediction:
+    type: data
+    format: json
+    label: Where to look in Sector 73
+    description: >-
+      Positions in Sector 73, a year after Sector 59, from the two-epoch orbit and
+      its covariance, and the detector tiles they fall on.
+    inputs: [s59_link]
+    decisions: [follow_up_region]
+    recipe:
+      command: python src/predict.py --track {inputs.s59_link} --sector 73 --out {output}
+
+  tess_s73:
+    type: data
+    format: fits
+    label: TESS Sector 73, camera 1, CCD 3
+    description: >-
+      As tess_s19, for 2023 December 7 to 2024 January 3: 10,358 full-frame images at
+      200-second cadence, 557 one-hour frames (9 GB, from 180 GB of download).
+    tags: [tess, large]
+    recipe:
+      command: python src/fetch_tess.py 73 1 3 {output}
+      resources: {cpus: 12, memory: 16GB, disk: 20GB, time_limit: 3h}
+
+  s73_detections:
+    type: table
+    format: csv
+    label: Search of the predicted tiles of Sector 73
+    description: The same blind search, on the predicted tiles only, listing clusters down to a significance of 6.3.
+    inputs: [tess_s73, s73_prediction, mpc_distant]
+    decisions: [template_lag, cotrending, stack_kernel, significance, motion_grid]
+    recipe:
+      command: >-
+        python src/search_tess.py --cube {inputs.tess_s73} --region {inputs.s73_prediction}
+        --known {inputs.mpc_distant} --min-z 6.3
+        --template-lag {decisions.template_lag} --cotrending {decisions.cotrending}
+        --stack-kernel {decisions.stack_kernel} --significance {decisions.significance}
+        --motion-grid {decisions.motion_grid} --out {output}
+      resources: {cpus: 12, memory: 64GB, time_limit: 30m}
+
+  tess_orbit:
+    type: data
+    format: json
+    label: Orbit from three TESS sectors
+    description: >-
+      The link test again, for the detections of Sector 73 against the two-epoch
+      track: the three-epoch track and its orbit, a two-body fit to three positions
+      and three motions.
+    inputs: [s59_link, s73_detections]
+    decisions: [linking]
+    recipe:
+      command: python src/link.py --track {inputs.s59_link} --detections {inputs.s73_detections} --out {output}
+
+  tess_stacks:
+    type: figure
+    format: png
+    label: The object in each TESS sector
+    description: >-
+      The significance of a point source around the object's position in each of the
+      three sectors, every position stacked along the object's path through the
+      sector.
+    inputs: [tess_orbit, tess_s19, tess_s59, tess_s73]
+    decisions: [template_lag, cotrending, stack_kernel, significance, motion_grid]
+    recipe:
+      command: >-
+        python src/plot_tess_stacks.py --track {inputs.tess_orbit}
+        --cubes {inputs.tess_s19} {inputs.tess_s59} {inputs.tess_s73}
+        --template-lag {decisions.template_lag} --cotrending {decisions.cotrending}
+        --stack-kernel {decisions.stack_kernel} --significance {decisions.significance}
+        --motion-grid {decisions.motion_grid} --out {output}
+
+  ztf_exposures:
+    type: table
+    format: csv
+    label: ZTF exposures along the orbit
+    description: >-
+      The public ZTF science exposures of 2018 to 2025 that cover the position the
+      TESS orbit predicts, from the IRSA archive, with the predicted position at the
+      time of each.
+    inputs: [tess_orbit]
+    recipe:
+      command: python src/ztf_exposures.py --orbit {inputs.tess_orbit} --out {output}
+
+  ztf_cutouts:
+    type: data
+    format: fits
+    label: ZTF difference-image cutouts
+    description: >-
+      A 91-arcsec cutout of the difference image of each usable exposure, centred on
+      the predicted position and put on a common grid and flux scale.
+    inputs: [ztf_exposures]
+    recipe:
+      command: python src/ztf_cutouts.py --exposures {inputs.ztf_exposures} --out {output}
+
+  ztf_first_detections:
+    type: table
+    format: csv
+    label: ZTF stacks along the TESS orbit
+    description: >-
+      The object is too faint for single ZTF exposures. The cutouts are stacked on the
+      TESS orbit's prediction in 40-day windows, and a window gives a position where
+      the highest peak of a box around the prediction reaches a signal-to-noise ratio
+      of 5 and lies within 12 arcsec of the prediction on each axis.
+    inputs: [ztf_cutouts, tess_orbit]
+    decisions: [ztf_stack]
+    recipe:
+      command: >-
+        python src/ztf_stack.py --cutouts {inputs.ztf_cutouts} --orbit {inputs.tess_orbit}
+        --window 40 --box 14 --threshold 5.0 --out {output}
+
+  tess_ztf_orbit:
+    type: data
+    format: json
+    label: Orbit from TESS and ZTF
+    description: The two-body orbit refitted to the three TESS positions and the first ZTF stack positions.
+    inputs: [tess_orbit, ztf_first_detections]
+    recipe:
+      command: python src/fit_tess_ztf.py --tess {inputs.tess_orbit} --ztf {inputs.ztf_first_detections} --out {output}
+
+  ztf_detections:
+    type: table
+    format: csv
+    label: ZTF stacks along the refined orbit
+    description: >-
+      The stacks again on the refined orbit, which follows the object more closely:
+      30-day windows, peaks within 3 arcsec of the prediction on each axis,
+      signal-to-noise ratio of at least 3.8.
+    inputs: [ztf_cutouts, tess_ztf_orbit]
+    decisions: [ztf_stack]
+    recipe:
+      command: >-
+        python src/ztf_stack.py --cutouts {inputs.ztf_cutouts} --orbit {inputs.tess_ztf_orbit}
+        --window 30 --box 5 --threshold 3.8 --out {output}
+
+  ps1_detections:
+    type: table
+    format: csv
+    label: Pan-STARRS1 detections
+    description: >-
+      Single-exposure detections of the object in the Pan-STARRS1 DR2 catalogue (2009
+      to 2015, at MAST). Candidates are the detections within 5 arcsec of the position
+      the TESS and ZTF orbit predicts for the time of the exposure, whose catalogue
+      object has at most two detections among those retrieved around the predictions.
+      The orbit is refitted to the TESS, ZTF and candidate positions together, and the
+      candidates within 1 arcsec of the refitted orbit are kept.
+    inputs: [tess_ztf_orbit, ztf_detections]
+    decisions: [ps1_match]
+    recipe:
+      command: >-
+        python src/ps1_detections.py --orbit {inputs.tess_ztf_orbit} --ztf {inputs.ztf_detections}
+        --out {output}
+
+  orbit:
+    type: data
+    format: json
+    label: Orbit
+    description: >-
+      The orbit fitted to the Pan-STARRS1 positions, the ZTF stack positions and the
+      three TESS positions with layup (n-body integration): barycentric state and
+      covariance, osculating elements (heliocentric at two epochs and barycentric at
+      one), and the residual of every position.
+    inputs: [ps1_detections, ztf_detections, tess_orbit]
+    decisions: [orbit_fit]
+    recipe:
+      command: >-
+        python src/fit_orbit.py --ps1 {inputs.ps1_detections} --ztf {inputs.ztf_detections}
+        --tess {inputs.tess_orbit} --out {output}
+
+  ps1_cutouts:
+    type: figure
+    format: png
+    label: The object in each Pan-STARRS1 exposure
+    description: >-
+      A grid of image cutouts, one for each detection in ps1_detections, in order of
+      time. A panel is 20 arcsec of the single exposure, centred on the position the
+      fitted orbit gives for that time, so a source that follows the orbit is at the
+      centre of every panel. The exposures come from the Pan-STARRS1 image server at
+      STScI and are smoothed for display.
+    inputs: [ps1_detections, orbit]
+    recipe:
+      command: >-
+        python src/plot_ps1_cutouts.py --ps1 {inputs.ps1_detections} --orbit {inputs.orbit}
+        --out {output}
+
+  absolute_magnitude:
+    type: metric
+    format: json
+    label: Absolute magnitude
+    description: >-
+      H_V from the Pan-STARRS1 g and r magnitudes, each reduced to 1 au from the Sun
+      and the Earth with the fitted orbit, and the colours g - r and r - i. The
+      magnitudes are those of the catalogue's detections, which are too bright on
+      average for a source near the detection threshold.
+    inputs: [orbit, ps1_detections]
+    decisions: [phase_coefficient]
+    recipe:
+      command: >-
+        python src/absolute_magnitude.py --orbit {inputs.orbit} --ps1 {inputs.ps1_detections}
+        --phase-coefficient {decisions.phase_coefficient} --out {output}
+
+  identification:
+    type: table
+    format: csv
+    label: Comparison with MPC observations (MPEC 2026-X162)
+    description: >-
+      Predicted positions and residuals for the 29 observations of 2010 WD81
+      published in MPEC 2026-X162 (https://www.minorplanetcenter.net/mpec/K26/K26XG2.html). The
+      four positions from the Isaac Newton Telescope are from images this analysis
+      never used.
+    inputs: [orbit, mpc_observations]
+    recipe:
+      command: python src/identify.py --orbit {inputs.orbit} --observations {inputs.mpc_observations} --out {output}
+
+prior_insights:
+  shift_and_stack:
+    label: Stacking TESS frames along a path
+    claim: >-
+      A trans-Neptunian object far too faint for single TESS frames is detected when a
+      sector's frames are stacked along its path, even in a crowded field near the
+      Galactic plane.
+    evidence:
+      - doi: 10.48550/arXiv.2610.40106
+        version: 1
+        quote:
+          exact: Faint moving objects can be recovered from FFIs by shifting and stacking them along a predicted path
+        location: {value: page=1}
+      - doi: 10.48550/arXiv.2610.40106
+        version: 1
+        quote:
+          exact: it escaped earlier surveys because it lies near the crowded Galactic plane
+        location: {value: page=1}
+  running_template:
+    label: Template from frames days apart
+    claim: >-
+      In TESS stacks of a known object, what a model of the stars left behind was
+      static, and was removed by subtracting from each pixel its median over frames
+      taken 1.5 to 3 days earlier and later.
+    evidence:
+      - doi: 10.48550/arXiv.2610.40106
+        version: 1
+        quote:
+          exact: which we remove by subtracting from each pixel its median over images taken 1.5–3 d earlier and later
+        location: {value: page=1}
+  control_tracks:
+    label: Noise from control tracks
+    claim: >-
+      The uncertainty of a stack along a path can be taken from the scatter of the
+      same stack along copies of the path at other positions.
+    evidence:
+      - doi: 10.48550/arXiv.2610.40106
+        version: 1
+        quote:
+          exact: is the scatter of the same weighted combination over the control tracks
+        location: {value: page=2}
+  parallax_search:
+    label: An earlier blind search of TESS Sectors 18 and 19
+    claim: >-
+      Rice and Laughlin (2020) searched TESS Sectors 18 and 19 blind for objects at
+      70 to 800 au, along paths with the lengths that parallax gives circular orbits
+      at those distances and small departures from them.
+    evidence:
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: >-
+            We then apply this blind search procedure in a proof-of-concept survey of
+            TESS Sectors 18 and 19, which extend through a portion of the galactic
+            plane in the Northern Hemisphere
+        location: {value: page=1}
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: We search for dim objects at geocentric distances
+        location: {value: page=1}
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: We searched all paths with x-shift bounds set to match
+          suffix: for circular orbits
+        location: {value: page=11}
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: to account for small path deviations from solely parallax-dominated motion
+        location: {value: page=11}
+  orbital_motion_matters:
+    label: Nearer objects do not follow parallax paths
+    claim: >-
+      For objects nearer than those of a parallax search, the object's own orbital
+      motion is a larger part of its path across the sky, and has to be searched
+      over.
+    evidence:
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: orbital motion comprises a larger component of the targets' total sky-plane motion
+        location: {value: page=20}
+      - doi: 10.48550/arXiv.2010.13791
+        version: 4
+        quote:
+          exact: This means that the approximation that Earth's parallax dominates the objects' motion no longer holds
+        location: {value: page=20}
+  independent_discovery:
+    label: Found independently as TESS TNO-2
+    claim: >-
+      Han et al. found the same object independently in a blind search of eight years
+      of TESS images, in the same three sectors, and reported it as TESS TNO-2 on
+      2026 November 16.
+    evidence:
+      - doi: 10.48550/arXiv.2611.18452
+        version: 1
+        quote:
+          exact: TESS TNO-2 19, 59, 73 13.1 62.645(20) 0.45106(17) 16.40040(10)
+        location: {value: page=6}
+      - doi: 10.48550/arXiv.2611.18452
+        version: 1
+        quote:
+          exact: We identify eleven new TNOs, each detected blindly in two to five TESS sectors and independently in archival ground-based images
+        location: {value: page=1}

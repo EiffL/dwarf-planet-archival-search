@@ -1,0 +1,20 @@
+[project]
+name = "dwarf-planet-archival-search"
+version = "0.1.0"
+description = "The archival discovery of the dwarf-planet candidate 2010 WD81: a blind TESS shift-and-stack search, followed up in ZTF and Pan-STARRS1"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "astra-tools>=0.3.0",
+    "astropy>=8.0.2",
+    "astroquery>=0.4.11",
+    "bottleneck>=1.6.0",
+    "layup>=1.1.0",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "numpy>=2.5.4",
+    "pandas>=3.1.1",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+    "tess-point>=0.9.5.post1",
+]

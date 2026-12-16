@@ -1,0 +1,12 @@
+__pycache__/
+*.py[oc]
+.venv/
+.cache/
+logs/
+layup-*.log
+layup-*.err
+# the three binned TESS cubes are 10 GB each: their records are in .astra/records/, and run.py rebuilds them
+results/tess_s19.fits
+results/tess_s59.fits
+results/tess_s73.fits
+*.bins.npy
