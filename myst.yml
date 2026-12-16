@@ -1,9 +1,10 @@
 version: 1
 project:
-  title: Finding 2010 WD81
-  description: How a search of the TESS archive led to a fourteen-year orbit for a dwarf-planet candidate beyond Neptune.
+  title: Archival detection of 2010 WD81
+  description: An archival search for a dwarf-planet candidate beyond Neptune using 14.4 years of TESS, ZTF, and Pan-STARRS1 observations.
   plugins:
     - https://github.com/astra-project/MySTRA/releases/download/v0.1.0/mystra.mjs
+    - ./table-links.mjs
   toc:
     - file: index.md
 site:
