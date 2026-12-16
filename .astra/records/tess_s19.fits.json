@@ -1,0 +1,19 @@
+{
+  "address": "tess_s19",
+  "content_hash": "sha256:a02a74e4ac249981152f45c76e0adc29d1388f57aa28608481a10d895c300a5e",
+  "generated_by": {
+    "commit": "5f620da251af2c449b80b619d4047d2e92748733",
+    "environment": {
+      "iri": "https://github.com/NolanKoblischke/dwarf-planet-archival-search/blob/5f620da251af2c449b80b619d4047d2e92748733/uv.lock"
+    },
+    "finished": "2026-12-16T00:20:29.078Z",
+    "inputs": [],
+    "runner": {
+      "id": "dwarf-planet-archival-search/run.py",
+      "version": "1.0.1"
+    },
+    "started": "2026-12-16T00:14:00.907Z"
+  },
+  "size": 9714070080,
+  "spec_version": "0.1.0"
+}

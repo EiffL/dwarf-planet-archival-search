@@ -1,0 +1,30 @@
+{
+  "address": "s59_link#baseline",
+  "content_hash": "sha256:9bbdb0cc92e02a1fdde4fec3c5979f143059c6f37846f543e1adee5b8659cc76",
+  "generated_by": {
+    "commit": "5f620da251af2c449b80b619d4047d2e92748733",
+    "environment": {
+      "iri": "https://github.com/NolanKoblischke/dwarf-planet-archival-search/blob/5f620da251af2c449b80b619d4047d2e92748733/uv.lock"
+    },
+    "finished": "2026-12-16T01:05:43.886Z",
+    "inputs": [
+      {
+        "content_hash": "sha256:d8ce86112ce9ed8caabc6a4c43745cbc6ba0fa083548166d1ce25b5b0b1e3907",
+        "entry": "candidate",
+        "size": 1041
+      },
+      {
+        "content_hash": "sha256:9ea0b4de5ca99078c9ed0fd3e41e58c88bfbeed8c0382dfa9be532c2f08294bb",
+        "entry": "s59_detections",
+        "size": 2320
+      }
+    ],
+    "runner": {
+      "id": "dwarf-planet-archival-search/run.py",
+      "version": "1.0.1"
+    },
+    "started": "2026-12-16T01:05:26.451Z"
+  },
+  "size": 4395,
+  "spec_version": "0.1.0"
+}

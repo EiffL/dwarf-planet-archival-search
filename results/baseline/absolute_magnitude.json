@@ -1,0 +1,40 @@
+{
+ "H_V": 3.732,
+ "sigma": 0.059,
+ "phase_coefficient_mag_per_deg": 0.0,
+ "g_minus_r": 0.526,
+ "sigma_g_minus_r": 0.119,
+ "r_minus_i": 0.212,
+ "sigma_r_minus_i": 0.063,
+ "mean_phase_angle_deg": 0.524,
+ "heliocentric_distance_au": [
+  59.71,
+  61.22
+ ],
+ "filters": {
+  "g": {
+   "n": 3,
+   "mean": 4.003,
+   "sigma": 0.109,
+   "scatter": 0.25
+  },
+  "i": {
+   "n": 10,
+   "mean": 3.265,
+   "sigma": 0.041,
+   "scatter": 0.09
+  },
+  "r": {
+   "n": 7,
+   "mean": 3.477,
+   "sigma": 0.048,
+   "scatter": 0.137
+  },
+  "z": {
+   "n": 5,
+   "mean": 2.983,
+   "sigma": 0.08,
+   "scatter": 0.198
+  }
+ }
+}

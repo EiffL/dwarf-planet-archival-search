@@ -214,7 +214,7 @@ A result is stale when `astra.yaml` declares its recipe differently or when what
 bytes. The code is recorded, by its commit, and not compared: after editing a script, delete its result and
 the record of the same name under `.astra/records/`, and run again.
 
-A full run takes about two and a half hours on 12 cores, with 64 GB of memory and 45 GB of free
+A full run takes two to two and a half hours on 12 cores, with 64 GB of memory and 45 GB of free
 disk. It downloads 400 GB of TESS full-frame images from the public archive at MAST without keeping them,
 and queries JPL Horizons, IRSA (ZTF) and MAST (Pan-STARRS1). `layup bootstrap` downloads the ephemeris
 files (1.4 GB) of [layup](https://github.com/Smithsonian/layup), which fits the final orbit. The archives

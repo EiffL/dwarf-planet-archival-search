@@ -1,0 +1,40 @@
+{
+  "address": "tess_stacks#baseline",
+  "content_hash": "sha256:c0cf748be655275a18a81304e7f5de1b9fae7a216140729ff143a09f3f6b32b0",
+  "generated_by": {
+    "commit": "5f620da251af2c449b80b619d4047d2e92748733",
+    "environment": {
+      "iri": "https://github.com/NolanKoblischke/dwarf-planet-archival-search/blob/5f620da251af2c449b80b619d4047d2e92748733/uv.lock"
+    },
+    "finished": "2026-12-16T01:39:03.280Z",
+    "inputs": [
+      {
+        "content_hash": "sha256:1c9c4f1c23f2a88b4f9d1f87f22180451b425903e00e693692203b36b2b17dea",
+        "entry": "tess_orbit",
+        "size": 5356
+      },
+      {
+        "content_hash": "sha256:a02a74e4ac249981152f45c76e0adc29d1388f57aa28608481a10d895c300a5e",
+        "entry": "tess_s19",
+        "size": 9714070080
+      },
+      {
+        "content_hash": "sha256:0caf466135875654542eb2e5dcd006a6013afc0b0610fb5326b706a43292a1d6",
+        "entry": "tess_s59",
+        "size": 10452271680
+      },
+      {
+        "content_hash": "sha256:f03a914c157fe7290add6119500e5f2cea79087ff928c01c042a684689ff52e6",
+        "entry": "tess_s73",
+        "size": 9344969280
+      }
+    ],
+    "runner": {
+      "id": "dwarf-planet-archival-search/run.py",
+      "version": "1.0.1"
+    },
+    "started": "2026-12-16T01:38:40.610Z"
+  },
+  "size": 109300,
+  "spec_version": "0.1.0"
+}

@@ -874,3 +874,144 @@ prior_insights:
         quote:
           exact: We identify eleven new TNOs, each detected blindly in two to five TESS sectors and independently in archival ground-based images
         location: {value: page=1}
+
+findings:
+  blind_detection:
+    label: An unidentified object in TESS Sector 19
+    claim: >-
+      The blind search of one TESS detector finds a moving source at a significance of
+      17.6 that matches no catalogued object, on a path that a bound prograde orbit
+      gives only at 52 to 65 au.
+    description: >-
+      The search keeps 3 detections. Two are catalogued objects, (84922) 2003 VS2 and
+      (19521) Chaos, and Chaos is found at a significance of 17.4, about that of the
+      new source. The third matches no catalogued object, passes the cuts on
+      significance, persistence and shape, and would be brighter than H = 4.5 at every
+      distance its path allows: its H is at most 3.7.
+    scope: >-
+      One detector of one sector: the fourth of the 18 that the session of 2026
+      November 9-10 had queued, and the one the object was found in. What the others
+      returned is not part of this analysis. The session found the same detection, at
+      a significance of 17.5, and chose it from a ranked table.
+    evidence:
+      - artifact: s19_detections#baseline
+        location: {value: row=4, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
+      - artifact: candidate#baseline
+
+  tess_recovery:
+    label: The same object three and four years later
+    claim: >-
+      The object is found again in TESS Sector 59 (December 2022) and Sector 73
+      (December 2023), each time as the one detection that fits an orbit with the
+      earlier ones.
+    description: >-
+      In Sector 59 the search covers the strip where bound prograde orbits put the
+      candidate. Of the 5 detections there, one fits an orbit with it (chi-squared
+      0.04 for 2 degrees of freedom) and no other does (180 or more). In Sector 73,
+      where the two-epoch orbit predicts the object to within a few pixels, one of the
+      4 detections fits (2.2 for 6) and no other does (1,640 or more). The
+      significances are 15.1 and 11.9.
+    evidence:
+      - artifact: s59_detections#baseline
+        location: {value: row=2, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
+      - artifact: s59_link#baseline
+      - artifact: s73_detections#baseline
+        location: {value: row=2, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
+      - artifact: tess_orbit#baseline
+      - artifact: tess_stacks#baseline
+
+  ztf_stacks:
+    label: The object in ZTF stacks
+    claim: >-
+      Stacks of ZTF difference images along the orbit show the object from 2018
+      November to 2025 March, in 15 windows of 30 days at signal-to-noise ratios of
+      3.8 to 7.6.
+    description: >-
+      Along the orbit from the three TESS detections, 7 windows of 40 days have a peak
+      above 5, between 5 and 10 arcsec from the prediction. One orbit fits those peaks
+      and the TESS positions, with an rms of 0.25 arcsec per axis for the peaks. Along
+      that orbit the peaks of the 30-day windows lie within 1.9 arcsec of the
+      prediction.
+    evidence:
+      - artifact: ztf_first_detections#baseline
+      - artifact: tess_ztf_orbit#baseline
+        quote:
+          exact: '"ztf_rms_arcsec": 0.249'
+      - artifact: ztf_detections#baseline
+
+  ps1_single_exposures:
+    label: Single exposures from 2010 to 2014
+    claim: >-
+      The Pan-STARRS1 catalogue holds 25 single-exposure detections of the object, on
+      14 nights from 2010 November 10 to 2014 December 3.
+    description: >-
+      Each lies within 1.5 arcsec of the position predicted from TESS and ZTF and
+      within 0.5 arcsec of the orbit refitted with them, and its catalogue object has
+      no more than two detections among those retrieved around the predictions. They
+      are in g, r, i and z, at magnitudes 20.4 to 22.1. These are the detections of
+      the object in single exposures; TESS and ZTF show it only in stacks. The figure
+      shows each of the exposures around the position the fitted orbit gives.
+    evidence:
+      - artifact: ps1_detections#baseline
+      - artifact: ps1_cutouts#baseline
+
+  fourteen_year_orbit:
+    label: Orbit
+    claim: >-
+      The positions from Pan-STARRS1, ZTF and TESS fit one orbit over 14.4 years, with
+      a barycentric semi-major axis of 62.638 ± 0.007 au, an eccentricity of 0.45096 ±
+      0.00009 and an inclination of 16.4004 degrees.
+    description: >-
+      The fit has 43 positions and a chi-squared of 43.03 for 80 degrees of freedom.
+      The rms residuals in right ascension and declination are 0.14 and 0.08 arcsec
+      for Pan-STARRS1, 0.59 and 0.32 for the ZTF stacks and 1.7 and 3.1 for the TESS
+      stacks. The elements are osculating at JD 2460000.5; the perihelion distance is
+      34.39 au and the period 495 years. Han et al. give 62.645 ± 0.020 au, 0.45106 ±
+      0.00017 and 16.40040 ± 0.00010 degrees for TESS TNO-2 in the same frame and at
+      the same epoch.
+    evidence:
+      - artifact: orbit#baseline
+        quote:
+          exact: '"a": 62.638224'
+      - doi: 10.48550/arXiv.2611.18452
+        version: 1
+        quote:
+          exact: TESS TNO-2 19, 59, 73 13.1 62.645(20) 0.45106(17) 16.40040(10)
+        location: {value: page=6}
+
+  catalogue_h_v:
+    label: Absolute magnitude
+    claim: >-
+      The catalogue photometry gives H_V = 3.73 ± 0.06, with no correction for phase
+      angle.
+    description: >-
+      From 3 detections in g and 7 in r, reduced to 1 au from the Sun and from the
+      Earth with the fitted orbit; g - r = 0.53 ± 0.12. The mean phase angle is 0.52
+      degrees.
+    scope: >-
+      Catalogue detections only. Near the detection threshold the catalogue has the
+      object only in the exposures where noise lifted it over, which makes it too
+      bright, in g most of all.
+    evidence:
+      - artifact: absolute_magnitude#baseline
+        quote:
+          exact: '"H_V": 3.732'
+
+  now_called_2010_wd81:
+    label: The object is now called 2010 WD81
+    claim: >-
+      The orbit fitted here passes within 0.3 arcsec of every ground-based position
+      in MPEC 2026-X162 for 2010 WD81.
+    description: >-
+      The Minor Planet Center gave the object this designation on 2026 December 10, a
+      month after the search, on positions from this discovery and from Han et al.
+      This check uses the MPC observations with reference EX162. They include 19
+      positions from Pan-STARRS1, measured again in exposures that this analysis also
+      has the object in, and 4 from the Isaac Newton Telescope on 2014 August 30,
+      which this analysis did not use. The orbit passes within 0.3 arcsec of each of
+      the 4. The 6 TESS positions lie within 5.6 arcsec, a quarter of
+      a TESS pixel.
+    evidence:
+      - artifact: identification#baseline
+        location: {value: row=18-21, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
+      - artifact: ps1_detections#baseline
