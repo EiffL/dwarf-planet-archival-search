@@ -9,7 +9,7 @@ The search adapted {astra}`a stacking method <prior_insights.shift_and_stack>` f
 :caption: The dark blue spot in each panel is 2010 WD81. Shifting a month of TESS images along the object's path before adding them together brings out a signal too faint to see in any one exposure.
 :::
 
-In the reconstructed search, the new source had a {astra}`detection significance <decisions.significance>` of {astra:value col=z_ref where="x=385 y=1734" sig=3}`outputs.s19_detections`, almost identical to the {astra:value col=z_ref where="x=1174 y=229" sig=3}`outputs.s19_detections` measured for the known object Chaos. But a strong signal alone could be misleading.
+In the reconstructed search, the new source had a {astra}`local detection significance <decisions.significance>` of {astra:value col=z_ref where="x=385 y=1734" sig=3}`outputs.s19_detections`σ, almost identical to the {astra:value col=z_ref where="x=1174 y=229" sig=3}`outputs.s19_detections`σ measured for the known object Chaos. But a strong signal alone could be misleading.
 
 ## A streak or a point?
 
