@@ -1,0 +1,16 @@
+quantity,value,uncertainty,unit,id
+Positions in the fit,43,,,positions
+Arc of the positions,14.37,,yr,arc
+Epoch of the elements,2460000.5,,JD TDB,epoch
+Semi-major axis,62.638224,0.006831,au,a
+Eccentricity,0.450961,0.000086,,e
+Inclination,16.400409,0.00008,deg,inc
+Longitude of the ascending node,332.25362,0.001211,deg,node
+Argument of perihelion,215.81407,0.006417,deg,arg_peri
+Mean anomaly,307.621669,0.014818,deg,mean_anomaly
+Perihelion distance,34.39083,,au,perihelion
+Aphelion distance,90.88562,,au,aphelion
+Period,495.42,0.08,yr,period
+Absolute magnitude H_V,3.732,0.059,mag,h_v
+Colour g - r,0.526,0.119,mag,g_minus_r
+Colour r - i,0.212,0.063,mag,r_minus_i
