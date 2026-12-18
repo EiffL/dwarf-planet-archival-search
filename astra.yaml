@@ -755,6 +755,24 @@ outputs:
         python src/absolute_magnitude.py --orbit {inputs.orbit} --ps1 {inputs.ps1_detections}
         --phase-coefficient {decisions.phase_coefficient} --out {output}
 
+  orbit_and_magnitude:
+    type: table
+    format: csv
+    label: Orbit and absolute magnitude
+    description: >-
+      The numbers of the orbit and of the absolute magnitude that a text quotes, one to
+      a row with its uncertainty and unit: the number of positions in the fit and the
+      arc they span, the barycentric osculating elements at JD 2460000.5, the
+      perihelion and aphelion distances, the period, the absolute magnitude and the
+      two colours. Each is copied from the file it comes from, except the arc and the
+      period, which are computed here: the period from the semi-major axis, by
+      Kepler's third law for the mass of the Sun and the planets.
+    inputs: [orbit, absolute_magnitude]
+    recipe:
+      command: >-
+        python src/orbit_table.py --orbit {inputs.orbit} --magnitude {inputs.absolute_magnitude}
+        --out {output}
+
   identification:
     type: table
     format: csv
@@ -973,6 +991,8 @@ findings:
       - artifact: orbit#baseline
         quote:
           exact: '"a": 62.638224'
+      - artifact: orbit_and_magnitude#baseline
+        location: {value: row=5, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
       - doi: 10.48550/arXiv.2611.18452
         version: 1
         quote:
@@ -996,6 +1016,8 @@ findings:
       - artifact: absolute_magnitude#baseline
         quote:
           exact: '"H_V": 3.732'
+      - artifact: orbit_and_magnitude#baseline
+        location: {value: row=14, conforms_to: "http://tools.ietf.org/rfc/rfc7111"}
 
   now_called_2010_wd81:
     label: The object is now called 2010 WD81
