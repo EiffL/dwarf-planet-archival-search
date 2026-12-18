@@ -4,11 +4,10 @@ project:
   description: An archival search for a dwarf-planet candidate beyond Neptune using 14.4 years of TESS, ZTF, and Pan-STARRS1 observations.
   plugins:
     - https://github.com/astra-project/MySTRA/releases/download/v0.1.0/mystra.mjs
-    - ./table-links.mjs
   toc:
     - file: index.md
 site:
-  template: https://github.com/astra-project/astra-theme/releases/download/v0.1.0/astra-book-theme.zip
+  template: https://github.com/astra-project/astra-theme/releases/download/v0.1.1/astra-book-theme.zip
   options:
     logo_text: 2010 WD81
     hide_toc: true
